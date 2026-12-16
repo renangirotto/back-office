@@ -100,33 +100,61 @@ configured name is present, the system SHALL redirect the application to
   access cookie named by `NEXT_PUBLIC_ACCESS_COOKIE_NAME`
 - **THEN** the application redirects to `/login`
 
+### Requirement: Authenticated sessions are redirected away from login and signup
+
+When a valid access cookie is present and the current route is `/login` or
+`/signup`, the system SHALL redirect the visitor to their landing route:
+`/dashboard/users` when the session role equals `"admin"`, otherwise `/home`.
+The redirect SHALL NOT clear or modify the access cookie.
+
+#### Scenario: Admin with a valid session opens login or signup
+
+- **WHEN** a valid session has `role` equal to `"admin"` and the current route
+  is `/login` or `/signup`
+- **THEN** the application redirects to `/dashboard/users`
+
+#### Scenario: Member with a valid session opens login or signup
+
+- **WHEN** a valid session has a role other than `"admin"` and the current route
+  is `/login` or `/signup`
+- **THEN** the application redirects to `/home`
+
+#### Scenario: Session is preserved by the auth-route redirect
+
+- **WHEN** an authenticated visitor is redirected away from `/login` or
+  `/signup`
+- **THEN** the access cookie and the session it holds are not cleared or
+  modified
+
 ### Requirement: Admin-only dashboard access
 
 The system SHALL allow access to `/dashboard` and `/dashboard/*` only when the
-session's `role` equals `"Admin"`. When a valid session has a different role and
+session's `role` equals `"admin"`. When a valid session has a different role and
 the current route is under `/dashboard/`, the system SHALL redirect to `/home`.
 
 #### Scenario: Admin accesses the dashboard
 
-- **WHEN** a valid session has `role` equal to `"Admin"` and the current route
+- **WHEN** a valid session has `role` equal to `"admin"` and the current route
   is under `/dashboard/`
 - **THEN** the dashboard route is displayed
 
 #### Scenario: Non-admin is redirected away from the dashboard
 
-- **WHEN** a valid session has a `role` other than `"Admin"` and the current
+- **WHEN** a valid session has a `role` other than `"admin"` and the current
   route is under `/dashboard/`
 - **THEN** the application redirects to `/home`
 
 ### Requirement: No role restriction outside the dashboard
 
 The system SHALL apply no role-based access rule to routes other than
-`/dashboard` and `/dashboard/*`.
+`/dashboard` and `/dashboard/*`, except the redirect away from `/login` and
+`/signup` for a visitor with a valid session. Every other non-dashboard route
+SHALL display without a role-based redirect.
 
 #### Scenario: Non-admin visits a non-dashboard route
 
-- **WHEN** a valid session has a role other than `"Admin"` and the current route
-  is not under `/dashboard/`
+- **WHEN** a valid session has a role other than `"admin"` and the current route
+  is not under `/dashboard/`, `/login`, or `/signup`
 - **THEN** the route is displayed without a role-based redirect
 
 ### Requirement: Home route constant

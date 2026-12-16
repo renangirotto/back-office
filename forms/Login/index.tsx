@@ -14,12 +14,13 @@ import {
 import { Input } from "@/components/ui/input"
 import ROUTES from "@/constants/routes"
 import { useForm } from "@/forms/Login/hooks/useForm"
+import { LoaderCircle } from "lucide-react"
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const form = useForm()
+  const { form, isPending } = useForm()
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -85,7 +86,23 @@ export function LoginForm({
                 }}
               </form.Field>
               <Field>
-                <Button type="submit">Login</Button>
+                <Button
+                  type="submit"
+                  disabled={isPending}
+                  aria-busy={isPending}
+                >
+                  {isPending ? (
+                    <>
+                      <LoaderCircle
+                        className="animate-spin"
+                        aria-hidden="true"
+                      />
+                      Loading…
+                    </>
+                  ) : (
+                    "Login"
+                  )}
+                </Button>
                 <FieldDescription className="text-center">
                   Don&apos;t have an account?{" "}
                   <a href={ROUTES.signup.href}>Sign up</a>

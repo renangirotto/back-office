@@ -12,7 +12,7 @@ import { usePathname, useRouter } from "next/navigation"
 import ROUTES from "@/constants/routes"
 import type { BackOfficeAccessCookie } from "@/services/httpWrapper"
 
-const ADMIN_ROLE = "Admin"
+const ADMIN_ROLE = "admin"
 const DASHBOARD_PREFIX = "/dashboard"
 const ACCESS_COOKIE_NAME = process.env.NEXT_PUBLIC_ACCESS_COOKIE_NAME ?? ""
 
@@ -109,6 +109,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!isAuthRoute(pathname)) {
         redirectIfNeeded(ROUTES.login.href)
       }
+      return
+    }
+
+    if (isAuthRoute(pathname)) {
+      // An authenticated visitor must log out before using login or signup.
+      redirectIfNeeded(
+        currentSession.role === ADMIN_ROLE
+          ? ROUTES.dashboard.users.href
+          : ROUTES.home.href
+      )
       return
     }
 
