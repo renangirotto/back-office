@@ -12,7 +12,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import ROUTES from "@/app/constants/routes"
+import ROUTES from "@/constants/routes"
 import { useForm } from "@/forms/Login/hooks/useForm"
 
 export function LoginForm({

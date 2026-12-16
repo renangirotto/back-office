@@ -1,6 +1,6 @@
 "use client"
 
-import ROUTES from "@/app/constants/routes"
+import ROUTES from "@/constants/routes"
 import { Button } from "@/components/ui/button"
 import {
   Card,
