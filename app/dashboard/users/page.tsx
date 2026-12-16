@@ -1,5 +1,16 @@
+"use client"
+
+import { useState } from "react"
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
 import {
   Table,
   TableBody,
@@ -8,6 +19,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { EditUserForm } from "@/forms/EditUser"
+import { NewUserForm } from "@/forms/NewUser"
 import { cn } from "@/lib/utils"
 import { Pencil, Plus, Trash2 } from "lucide-react"
 
@@ -31,14 +44,56 @@ const users = [
 ]
 
 export default function UsersPage() {
+  const [open, setOpen] = useState(false)
+  const [formSession, setFormSession] = useState(0)
+  const [editOpen, setEditOpen] = useState(false)
+  const [selectedUserName, setSelectedUserName] = useState("")
+  const [editFormSession, setEditFormSession] = useState(0)
+
+  function handleOpenChange(nextOpen: boolean) {
+    setOpen(nextOpen)
+    if (nextOpen) {
+      setFormSession((session) => session + 1)
+    }
+  }
+
+  function handleEditOpen(name: string) {
+    setSelectedUserName(name)
+    setEditFormSession((session) => session + 1)
+    setEditOpen(true)
+  }
+
   return (
     <div className="p-4">
-      <div className="mb-4 flex justify-end">
-        <Button type="button">
-          <Plus data-icon="inline-start" aria-hidden="true" />
-          New user
-        </Button>
-      </div>
+      <Drawer
+        open={open}
+        onOpenChange={handleOpenChange}
+        swipeDirection="right"
+      >
+        <div className="mb-4 flex justify-end">
+          <DrawerTrigger render={<Button type="button" />}>
+            <Plus data-icon="inline-start" aria-hidden="true" />
+            New user
+          </DrawerTrigger>
+        </div>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Add new user</DrawerTitle>
+          </DrawerHeader>
+          <NewUserForm key={formSession} onCancel={() => setOpen(false)} />
+        </DrawerContent>
+      </Drawer>
+      <Drawer open={editOpen} onOpenChange={setEditOpen} swipeDirection="right">
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Edit User {selectedUserName}</DrawerTitle>
+          </DrawerHeader>
+          <EditUserForm
+            key={editFormSession}
+            onCancel={() => setEditOpen(false)}
+          />
+        </DrawerContent>
+      </Drawer>
       <Table>
         <TableHeader>
           <TableRow>
@@ -78,6 +133,7 @@ export default function UsersPage() {
                     variant="ghost"
                     size="icon"
                     aria-label="Edit user"
+                    onClick={() => handleEditOpen(user.name)}
                   >
                     <Pencil aria-hidden="true" />
                   </Button>
