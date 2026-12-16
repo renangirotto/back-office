@@ -1,4 +1,4 @@
-import { SignupForm } from "@/components/signup-form"
+import { SignupForm } from "@/forms/Signup"
 
 export default function Page() {
   return (
