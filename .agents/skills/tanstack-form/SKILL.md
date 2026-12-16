@@ -1,6 +1,6 @@
 ---
 name: tanstack-form
-description: Implements forms in this project with TanStack Form and Zod using the forms/<FormName>/ pattern (form.config.ts, hooks/useForm.ts, index.tsx). Use when adding a new form, migrating an existing form, defining per-field validations, or changing form validation behavior.
+description: Generic guide for implementing any form in this project with TanStack Form and Zod using the forms/<FormName>/ pattern (form.config.ts, hooks/useForm.ts, index.tsx). Use when adding a new form, migrating an existing form, defining per-field or cross-field validations, or changing form validation behavior.
 user-invocable: true
 ---
 
@@ -8,6 +8,14 @@ user-invocable: true
 
 Build forms in this project with TanStack Form and Zod, following the
 `forms/<FormName>/` module pattern established by `forms/Login/`.
+
+## Scope
+
+This is the generic, form-agnostic guide for every form in this project. Use
+it for new forms, migrations, and changes to any existing form;
+`forms/Login/` is one reference implementation, not the only target. Fields,
+validation rules, submit actions, and copy are specific to each form and come
+from that form's request or specification.
 
 ## Inputs expected
 
@@ -73,6 +81,10 @@ const form = useTanstackForm({
 not wire `validators.onChange` / `validators.onSubmit` as substitutes — that
 validates before the first submit and breaks this behavior.
 
+When a form keeps native input types that carry browser constraints (for
+example `type="email"`), add `noValidate` to the `<form>`. This prevents the
+browser from blocking the submit event before `formSchema` errors render.
+
 Displaying errors: compute
 `const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid`
 and pass `data-invalid={isInvalid}` to `Field`, `aria-invalid={isInvalid}` to
@@ -129,6 +141,33 @@ Validation building blocks:
 | Not empty (default) | `z.string().min(1, "<Label> is required.")`                              |
 | Valid email         | `z.string().min(1, "...").pipe(z.email("Enter a valid email address."))` |
 | Min/max length      | `z.string().min(n, "...")` / `.max(n, "...")`                            |
+
+Rules that compare multiple fields (for example, confirmation must match the
+original value) belong on the object schema, not on a single field. Use
+`superRefine` and point the issue `path` at the field that should display the
+error:
+
+```ts
+export const formSchema = z
+  .object({
+    password: z.string().min(1, "Password is required."),
+    confirmPassword: z.string().min(1, "Confirm password is required."),
+  })
+  .superRefine((value, ctx) => {
+    if (value.confirmPassword && value.confirmPassword !== value.password) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["confirmPassword"],
+        message: "Passwords do not match.",
+      })
+    }
+  })
+```
+
+An empty dependent field should show its required message rather than a
+mismatch. Because validation is registered on the form through `onDynamic`,
+changing either field re-runs the schema after the first submit and keeps the
+dependent error current.
 
 ### 3. Create `hooks/useForm.ts`
 
@@ -193,6 +232,7 @@ export function <Name>Form() {
 
   return (
     <form
+      noValidate
       onSubmit={(e) => {
         e.preventDefault()
         form.handleSubmit()
