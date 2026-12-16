@@ -104,16 +104,11 @@ the available footer width. Activating it SHALL perform no action in this change
 - **WHEN** a visitor activates the `Sign out` button
 - **THEN** the current route remains displayed and no sign-out behavior occurs
 
-### Requirement: Empty dashboard child pages
+### Requirement: Empty Home child page
 
-The Home and Users pages SHALL render no page-specific content in this change.
+The Home page SHALL render no page-specific content in this change.
 
 #### Scenario: Home page has no page-specific content
 
 - **WHEN** a visitor opens `/dashboard/home`
-- **THEN** the page content region contains no page-specific content
-
-#### Scenario: Users page has no page-specific content
-
-- **WHEN** a visitor opens `/dashboard/users`
 - **THEN** the page content region contains no page-specific content
