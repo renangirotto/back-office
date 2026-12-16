@@ -8,6 +8,14 @@ const ROUTES = {
   home: {
     href: "/home",
   },
+  dashboard: {
+    home: {
+      href: "/dashboard/home",
+    },
+    users: {
+      href: "/dashboard/users",
+    },
+  },
 }
 
 export default ROUTES
