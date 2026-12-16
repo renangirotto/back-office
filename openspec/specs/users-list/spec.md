@@ -96,19 +96,37 @@ button SHALL be rendered in rose-500. Each button SHALL have an accessible name.
 - **THEN** each row ends with an accessible pencil-icon edit button and an
   accessible trash-icon delete button rendered in rose-500
 
-### Requirement: Action buttons perform no action
+### Requirement: Edit button opens the Edit User Drawer
 
-Activating the edit or delete button SHALL perform no action in this change.
+Activating any row's accessible pencil-icon edit button SHALL open the single
+Edit User Drawer. The edit button SHALL remain in the row's action area with its
+pencil icon and accessible name.
 
-#### Scenario: Activating actions changes nothing
+#### Scenario: Edit button opens the shared Drawer
 
-- **WHEN** a visitor activates the edit or delete button
-- **THEN** the page remains unchanged and no edit or delete behavior occurs
+- **WHEN** a visitor activates the edit button on a user row
+- **THEN** the single Edit User Drawer opens
+
+#### Scenario: Edit buttons remain row actions
+
+- **WHEN** the Users table is displayed
+- **THEN** each row still ends with an edit button that has a pencil icon and an
+  accessible name
+
+### Requirement: Delete button performs no action
+
+Activating a row's delete button SHALL perform no action.
+
+#### Scenario: Delete leaves the page unchanged
+
+- **WHEN** a visitor activates a row's delete button
+- **THEN** the page remains unchanged and no delete behavior occurs
 
 ### Requirement: New user button
 
 Above the table, aligned horizontally with the end of the content container, the
 page SHALL display a `New user` button with a plus icon and no variant.
+Activating the button SHALL open the Add new user Drawer on the Users page.
 
 #### Scenario: New user button placement and appearance
 
@@ -116,11 +134,7 @@ page SHALL display a `New user` button with a plus icon and no variant.
 - **THEN** a `New user` button with a plus icon and no variant is displayed
   above the table, aligned with the end of the content container
 
-### Requirement: New user button performs no action
+#### Scenario: New user button opens the Add new user Drawer
 
-Activating the `New user` button SHALL perform no action in this change.
-
-#### Scenario: Activating New user changes nothing
-
-- **WHEN** a visitor activates the `New user` button
-- **THEN** the page remains unchanged and no new-user behavior occurs
+- **WHEN** a visitor activates the `New user` button on `/dashboard/users`
+- **THEN** the Add new user Drawer opens
