@@ -1,16 +1,11 @@
+import { formatRole } from "@/services/shared"
+
 import type {
   GetListUsersResponse,
   ListUsersRawResponse,
   ListUsersRawUser,
   ListUsersUser,
-  UserRole,
 } from "./types"
-
-const ADMIN_EMAIL = "eve.holt@reqres.in"
-
-function formatRole(email: string): UserRole {
-  return email === ADMIN_EMAIL ? "admin" : "member"
-}
 
 export function formatUser(raw: ListUsersRawUser): ListUsersUser {
   return {
