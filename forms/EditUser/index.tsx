@@ -10,9 +10,18 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useForm } from "@/forms/EditUser/hooks/useForm"
+import type { EditUserTarget } from "@/forms/EditUser/hooks/useForm"
 
-export function EditUserForm({ onCancel }: { onCancel: () => void }) {
-  const form = useForm()
+export type { EditUserTarget } from "@/forms/EditUser/hooks/useForm"
+
+export interface EditUserFormProps {
+  user: EditUserTarget
+  onCancel: () => void
+  onUpdated: () => void
+}
+
+export function EditUserForm({ user, onCancel, onUpdated }: EditUserFormProps) {
+  const { form, isPending } = useForm(user, onUpdated)
 
   return (
     <form
@@ -81,7 +90,12 @@ export function EditUserForm({ onCancel }: { onCancel: () => void }) {
           >
             Cancel
           </Button>
-          <Button type="submit" className="flex-1">
+          <Button
+            type="submit"
+            className="flex-1"
+            disabled={isPending}
+            aria-busy={isPending}
+          >
             Update
           </Button>
         </Field>

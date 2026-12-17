@@ -8,22 +8,56 @@ an intentionally UI-only Update action.
 
 ## Requirements
 
-### Requirement: EditUser form fields
+### Requirement: EditUser fields load the selected row
 
-The EditUser form SHALL display only a Full Name field and an Email field,
-and both fields SHALL start empty with no validation errors each time the
-Edit User Drawer opens.
+The EditUser form SHALL display only a Full Name field and an Email field. On
+each Drawer open, the form SHALL receive the selected row's `id`, `name`, and
+`email` and SHALL start with the Full Name and Email fields prefilled from that
+row's `name` and `email`, with no validation errors. The `id` SHALL NOT be an
+editable field.
 
 #### Scenario: EditUser form shows only the required fields
 
 - **WHEN** a visitor opens the Edit User Drawer
-- **THEN** the form displays Full Name and Email fields and no Password or
-  Confirm Password field
+- **THEN** the form displays Full Name and Email fields and no Password,
+  Confirm Password, or editable ID field
 
-#### Scenario: EditUser fields start empty
+#### Scenario: EditUser fields load the selected row values
 
-- **WHEN** a visitor opens the Edit User Drawer
-- **THEN** the Full Name and Email fields have empty values and no validation
+- **WHEN** a visitor activates the edit button for a row whose name is
+  `George Edwards` and email is `george.edwards@reqres.in`
+- **THEN** the Full Name field contains `George Edwards`, the Email field
+  contains `george.edwards@reqres.in`, and neither field shows a validation
+  error
+
+#### Scenario: Each open loads the row that was clicked
+
+- **WHEN** a visitor closes the Drawer for `George Edwards` and activates the
+  edit button for `Janet Weaver`
+- **THEN** the Full Name and Email fields contain Janet Weaver's row values
+
+### Requirement: Closing the Drawer resets the EditUser form
+
+Closing the Edit User Drawer by any mechanism SHALL discard unsaved edits and
+discard validation state, so reopening the Drawer for a row shows that row's
+current name and email with no validation errors.
+
+#### Scenario: Cancel and reopen restores the selected row values
+
+- **WHEN** a visitor changes both fields, activates Cancel, and reopens the
+  Drawer for the same row
+- **THEN** both fields show that row's name and email and no validation errors
+
+#### Scenario: Dismissing the Drawer and reopening restores the selected row values
+
+- **WHEN** a visitor changes both fields, dismisses the Drawer without Cancel,
+  and reopens it for the same row
+- **THEN** both fields show that row's name and email and no validation errors
+
+#### Scenario: Invalid submission errors are cleared after reopening
+
+- **WHEN** a visitor submits invalid values, closes the Drawer, and reopens it
+- **THEN** both fields show the selected row's name and email and no validation
   errors
 
 ### Requirement: EditUser form buttons
@@ -82,17 +116,58 @@ fields first and run its submit action only when validation passes.
 - **WHEN** a visitor fills both fields with valid values and activates Update
 - **THEN** validation passes and the form's submit action runs
 
-### Requirement: Update submission has no persistence
+### Requirement: Valid Update sends the selected user's edit
 
-A valid Update submission SHALL run the placeholder submit action only: no
-user data SHALL be changed, the Users table SHALL remain unchanged, and the
-Drawer SHALL remain open.
+A valid Update submission SHALL send a PUT request through the edit-user
+service using the selected row's `id` and the current Full Name and Email field
+values. A submission that fails validation SHALL NOT send a request.
 
-#### Scenario: Valid Update leaves the Users page unchanged
+#### Scenario: Valid Update sends id, name, and email
 
-- **WHEN** a visitor completes a valid Update submission
-- **THEN** the Users table is unchanged, no user data is persisted, no EditUser
-  API is called, and the Drawer stays open
+- **WHEN** a visitor changes the selected row's name and email to valid values
+  and activates Update
+- **THEN** one PUT request is sent to the selected row's user URL with those
+  edited values as the name and email body
+
+#### Scenario: Invalid Update sends no request
+
+- **WHEN** a visitor activates Update while the name or email is invalid
+- **THEN** validation errors are shown and no update request is sent
+
+### Requirement: Successful update closes the Edit User Drawer
+
+When the update request succeeds, the EditUser form SHALL close the Edit User
+Drawer.
+
+#### Scenario: Success closes the Drawer
+
+- **WHEN** the update request succeeds
+- **THEN** the Edit User Drawer closes
+
+### Requirement: Successful update shows a success toast
+
+When the update request succeeds, the EditUser flow SHALL dispatch one shadcn
+toast with type `success` and a message stating that the user update succeeded.
+
+#### Scenario: Success toast is shown
+
+- **WHEN** the update request succeeds
+- **THEN** a toast with type `success` titled `User updated` and description
+  `The user was updated successfully.` is shown
+
+### Requirement: Failed update shows an error toast and preserves edits
+
+When the update request fails, the EditUser flow SHALL dispatch one shadcn toast
+with type `error` and the error's displayable message. The Drawer SHALL remain
+open and SHALL retain the entered name and email. No success toast SHALL be
+shown for that failure.
+
+#### Scenario: Failed update shows an error and keeps the form open
+
+- **WHEN** the update request fails with a displayable error message
+- **THEN** a toast with type `error` titled `Update failed` and the error's
+  message is shown, the Drawer remains open, and the entered values remain in
+  the form
 
 ### Requirement: Edit User Drawer layout
 
@@ -126,30 +201,6 @@ The Edit User Drawer title SHALL read `Edit User <FULL_NAME>`, where
 - **WHEN** a visitor closes the Drawer and activates the edit button for
   `Janet Weaver`
 - **THEN** the Drawer title reads `Edit User Janet Weaver`
-
-### Requirement: Closing the Drawer clears the EditUser form
-
-Closing the Edit User Drawer by any mechanism SHALL clear both field values and
-the form's validation state, so reopening the Drawer shows empty fields with no
-validation errors.
-
-#### Scenario: Cancel and reopen shows empty fields
-
-- **WHEN** a visitor enters values in the EditUser form, activates Cancel, and
-  reopens the Drawer
-- **THEN** both fields are empty and no validation errors are shown
-
-#### Scenario: Dismissing the Drawer and reopening shows empty fields
-
-- **WHEN** a visitor enters values in the EditUser form, dismisses the Drawer
-  without Cancel, and reopens it
-- **THEN** both fields are empty and no validation errors are shown
-
-#### Scenario: Invalid submission errors are cleared after reopening
-
-- **WHEN** a visitor submits the form with invalid fields, closes the Drawer,
-  and reopens it
-- **THEN** both fields are empty and no validation errors are shown
 
 ### Requirement: EditUser full name validation
 
