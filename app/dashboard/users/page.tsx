@@ -75,6 +75,8 @@ function UsersContent() {
     queryKey: ["list-users", page],
     queryFn: () => GetListUsers({ page }),
     placeholderData: keepPreviousData,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   })
 
   const [open, setOpen] = useState(false)
@@ -121,7 +123,11 @@ function UsersContent() {
           <DrawerHeader>
             <DrawerTitle>Add new user</DrawerTitle>
           </DrawerHeader>
-          <NewUserForm key={formSession} onCancel={() => setOpen(false)} />
+          <NewUserForm
+            key={formSession}
+            onCancel={() => setOpen(false)}
+            onCreated={() => setOpen(false)}
+          />
         </DrawerContent>
       </Drawer>
       <Drawer open={editOpen} onOpenChange={setEditOpen} swipeDirection="right">
