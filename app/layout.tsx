@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono, Inter } from "next/font/google"
 
 import "./globals.css"
+import { ModeToggle } from "@/components/mode-toggle"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
@@ -32,6 +33,9 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <Providers>{children}</Providers>
+          <div className="fixed top-4 right-4 z-40">
+            <ModeToggle />
+          </div>
         </ThemeProvider>
         <Toaster />
       </body>
