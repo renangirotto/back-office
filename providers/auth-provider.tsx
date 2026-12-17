@@ -2,8 +2,10 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react"
@@ -18,6 +20,7 @@ const ACCESS_COOKIE_NAME = process.env.NEXT_PUBLIC_ACCESS_COOKIE_NAME ?? ""
 
 interface AuthContextValue {
   session: BackOfficeAccessCookie | null
+  signOut: () => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -80,6 +83,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
 
+  const signOut = useCallback(() => {
+    clearAccessCookie()
+    setSession(null)
+    router.replace(ROUTES.login.href)
+  }, [router])
+
+  const contextValue = useMemo<AuthContextValue>(
+    () => ({ session, signOut }),
+    [session, signOut]
+  )
+
   useEffect(() => {
     const currentSession = readAccessCookie()
     // Read the browser-only cookie after mount to avoid a hydration mismatch.
@@ -132,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [pathname, router])
 
   return (
-    <AuthContext.Provider value={{ session }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
   )
 }
 

@@ -12,9 +12,9 @@ the whole app and redirecting invalid access.
 
 The system SHALL resolve the access cookie name from
 `NEXT_PUBLIC_ACCESS_COOKIE_NAME` and SHALL use that configured name for every
-session read and for deleting an expired session. It SHALL NOT fall back to a
-hard-coded cookie name. When the variable is unset or empty, the system SHALL
-treat the session as missing.
+session read and for deleting an expired or signed-out session. It SHALL NOT
+fall back to a hard-coded cookie name. When the variable is unset or empty, the
+system SHALL treat the session as missing.
 
 #### Scenario: Configured cookie name is used for reads and deletion
 
@@ -166,3 +166,32 @@ routes constant.
 
 - **WHEN** code references the shared routes constant
 - **THEN** it provides a `home` destination pointing to `/home`
+
+### Requirement: Sign-out action clears session data and redirects to login
+
+The system SHALL expose a callable sign-out action through the auth context
+returned by `useAuth()`. Invoking it SHALL delete the access cookie named by
+`NEXT_PUBLIC_ACCESS_COOKIE_NAME`, clear the exposed session state to `null`, and
+navigate to `/login`. It SHALL NOT delete unrelated cookies.
+
+#### Scenario: Signed-in visitor signs out
+
+- **WHEN** a visitor with a session read from the configured access cookie
+  invokes the sign-out action
+- **THEN** the access cookie under the configured name is deleted
+- **AND** the exposed session state is `null`
+- **AND** the browser displays `/login`
+
+#### Scenario: Signing out preserves unrelated cookies
+
+- **WHEN** a visitor with both the configured access cookie and an unrelated
+  cookie invokes the sign-out action
+- **THEN** the configured access cookie is deleted
+- **AND** the unrelated cookie remains unchanged
+
+#### Scenario: Signing out without an access cookie still opens login
+
+- **WHEN** the sign-out action is invoked while the configured access cookie is
+  absent
+- **THEN** the exposed session state is `null`
+- **AND** the browser displays `/login` without an error

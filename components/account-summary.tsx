@@ -14,7 +14,7 @@ export function AccountSummary({
   className,
   showSignOut = false,
 }: AccountSummaryProps) {
-  const { session } = useAuth()
+  const { session, signOut } = useAuth()
   const containerClassName = cn(
     "flex w-full flex-col items-center justify-center gap-4 p-6 text-center",
     className
@@ -33,7 +33,11 @@ export function AccountSummary({
       <p>
         This is a <strong>{roleLabel}</strong> access role.
       </p>
-      {showSignOut ? <Button type="button">Sign out</Button> : null}
+      {showSignOut ? (
+        <Button type="button" onClick={signOut}>
+          Sign out
+        </Button>
+      ) : null}
     </div>
   )
 }

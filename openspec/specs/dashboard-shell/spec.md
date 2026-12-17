@@ -88,10 +88,12 @@ dashboard child route as active and leave the other item inactive.
 - **WHEN** a visitor opens `/dashboard/users`
 - **THEN** the Users item is active and the Home item is inactive
 
-### Requirement: Sidebar footer sign-out button
+### Requirement: Sidebar footer button signs out
 
 The dashboard sidebar footer SHALL contain a button labeled `Sign out` that spans
-the available footer width. Activating it SHALL perform no action in this change.
+the available footer width. Activating it SHALL invoke the auth provider's shared
+sign-out action, clearing the access cookie and session and redirecting to
+`/login`.
 
 #### Scenario: Sidebar footer displays the Sign out button
 
@@ -99,7 +101,9 @@ the available footer width. Activating it SHALL perform no action in this change
 - **THEN** the sidebar footer contains a button labeled `Sign out` that spans the
   available footer width
 
-#### Scenario: Sign out button has no action yet
+#### Scenario: Sidebar footer button signs out
 
-- **WHEN** a visitor activates the `Sign out` button
-- **THEN** the current route remains displayed and no sign-out behavior occurs
+- **WHEN** an authenticated visitor activates the `Sign out` button in the
+  dashboard sidebar footer
+- **THEN** the configured access cookie is removed and the session is cleared
+- **AND** the browser displays `/login`
