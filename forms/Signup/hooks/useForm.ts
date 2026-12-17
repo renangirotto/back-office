@@ -4,13 +4,16 @@ import {
 } from "@tanstack/react-form"
 
 import { defaultValuesSchema, formSchema } from "@/forms/Signup/form.config"
+import { useSignupQuery } from "@/forms/Signup/hooks/useQuery"
 
 function onError() {
   // Callback function to be called on error
 }
 
 export function useForm() {
-  return useTanstackForm({
+  const signup = useSignupQuery()
+
+  const form = useTanstackForm({
     defaultValues: defaultValuesSchema.parse({}),
     validationLogic: revalidateLogic({
       mode: "submit",
@@ -20,8 +23,18 @@ export function useForm() {
       onDynamic: formSchema,
     },
     onSubmitInvalid: onError,
-    onSubmit: async () => {
-      // Placeholder: no account-creation backend in this change.
+    onSubmit: async ({ value }) => {
+      if (signup.isPending) {
+        return
+      }
+
+      signup.mutate({
+        name: value.name,
+        email: value.email,
+        password: value.password,
+      })
     },
   })
+
+  return { form, isPending: signup.isPending }
 }

@@ -18,9 +18,10 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useForm } from "@/forms/Signup/hooks/useForm"
+import { LoaderCircle } from "lucide-react"
 
 export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
-  const form = useForm()
+  const { form, isPending } = useForm()
 
   return (
     <Card {...props}>
@@ -143,7 +144,23 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
             </form.Field>
             <FieldGroup>
               <Field>
-                <Button type="submit">Create Account</Button>
+                <Button
+                  type="submit"
+                  disabled={isPending}
+                  aria-busy={isPending}
+                >
+                  {isPending ? (
+                    <>
+                      <LoaderCircle
+                        className="animate-spin"
+                        aria-hidden="true"
+                      />
+                      Loading…
+                    </>
+                  ) : (
+                    "Create Account"
+                  )}
+                </Button>
                 <FieldDescription className="px-6 text-center">
                   Already have an account?{" "}
                   <a href={ROUTES.login.href}>Sign in</a>
