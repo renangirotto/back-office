@@ -12,9 +12,8 @@ import {
 import { usePathname, useRouter } from "next/navigation"
 
 import ROUTES from "@/constants/routes"
-import type { BackOfficeAccessCookie } from "@/services/httpWrapper"
+import { ADMIN_ROLE, type BackOfficeAccessCookie } from "@/services/shared"
 
-const ADMIN_ROLE = "admin"
 const DASHBOARD_PREFIX = "/dashboard"
 const ACCESS_COOKIE_NAME = process.env.NEXT_PUBLIC_ACCESS_COOKIE_NAME ?? ""
 

@@ -1,31 +1,19 @@
 import { httpRequest } from "@/services/httpWrapper"
+import {
+  buildAccessCookie,
+  MEMBER_ROLE,
+  requireString,
+  ServiceError,
+  storeAccessCookie,
+  toServiceError,
+} from "@/services/shared"
 
-import { buildAccessCookie } from "./formatters"
-import { ServiceError } from "./types"
 import type {
   NewUserResult,
   PostNewUserOptions,
   PostNewUserRequest,
   PostNewUserResponse,
 } from "./types"
-
-const ACCESS_COOKIE_MAX_AGE_SECONDS = 24 * 60 * 60
-
-function toServiceError(error: unknown): ServiceError {
-  if (error instanceof ServiceError) {
-    return error
-  }
-
-  if (error instanceof Error) {
-    const status = /status (\d+)/.exec(error.message)?.[1]
-    return new ServiceError(status ?? "REQUEST_ERROR", error.message)
-  }
-
-  return new ServiceError(
-    "REQUEST_ERROR",
-    "Something went wrong. Please try again."
-  )
-}
 
 export async function PostNewUser(
   body: PostNewUserRequest,
@@ -39,26 +27,27 @@ export async function PostNewUser(
     )
   }
 
-  const firstName = body?.first_name
-  const lastName = body?.last_name
-  const email = body?.email
-  const password = body?.password
-
-  if (typeof firstName !== "string" || firstName.trim().length === 0) {
-    throw new ServiceError("REQUIRED_FIRST_NAME", "First name is required.")
-  }
-
-  if (typeof lastName !== "string" || lastName.trim().length === 0) {
-    throw new ServiceError("REQUIRED_LAST_NAME", "Last name is required.")
-  }
-
-  if (typeof email !== "string" || email.trim().length === 0) {
-    throw new ServiceError("REQUIRED_EMAIL", "Email is required.")
-  }
-
-  if (typeof password !== "string" || password.length === 0) {
-    throw new ServiceError("REQUIRED_PASSWORD", "Password is required.")
-  }
+  const firstName = requireString(
+    body?.first_name,
+    "REQUIRED_FIRST_NAME",
+    "First name is required."
+  )
+  const lastName = requireString(
+    body?.last_name,
+    "REQUIRED_LAST_NAME",
+    "Last name is required."
+  )
+  const email = requireString(
+    body?.email,
+    "REQUIRED_EMAIL",
+    "Email is required."
+  )
+  const password = requireString(
+    body?.password,
+    "REQUIRED_PASSWORD",
+    "Password is required.",
+    { trim: false }
+  )
 
   let response: PostNewUserResponse | undefined
 
@@ -76,7 +65,7 @@ export async function PostNewUser(
   }
 
   if (!writeAccessCookie) {
-    return { name: `${firstName} ${lastName}`, role: "member" }
+    return { name: `${firstName} ${lastName}`, role: MEMBER_ROLE }
   }
 
   if (!response?.token) {
@@ -86,25 +75,12 @@ export async function PostNewUser(
     )
   }
 
-  const cookieName = process.env.NEXT_PUBLIC_ACCESS_COOKIE_NAME ?? ""
-  if (!cookieName) {
-    throw new ServiceError(
-      "CONFIG_ERROR",
-      "The access cookie is not configured."
-    )
-  }
+  const accessCookie = buildAccessCookie({
+    name: `${firstName} ${lastName}`,
+    token: response.token,
+    role: MEMBER_ROLE,
+  })
+  storeAccessCookie(accessCookie)
 
-  if (typeof document === "undefined") {
-    throw new ServiceError("COOKIE_UNAVAILABLE", "Unable to store the session.")
-  }
-
-  const accessCookie = buildAccessCookie(firstName, lastName, response.token)
-
-  document.cookie = `${cookieName}=${encodeURIComponent(
-    JSON.stringify(accessCookie)
-  )}; path=/; max-age=${ACCESS_COOKIE_MAX_AGE_SECONDS}; expires=${
-    accessCookie.expiration_date
-  }; SameSite=Lax`
-
-  return { name: accessCookie.name, role: "member" }
+  return { name: accessCookie.name, role: MEMBER_ROLE }
 }

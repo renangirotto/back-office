@@ -12,15 +12,12 @@
  * where `document` is available (client components and TanStack Query hooks).
  */
 
+import type { BackOfficeAccessCookie } from "./shared"
+
+export type { BackOfficeAccessCookie } from "./shared"
+
 export const ACCESS_EXPIRED_CODE = "400"
 export const ACCESS_EXPIRED_MESSAGE = "Your access has expired."
-
-export interface BackOfficeAccessCookie {
-  expiration_date: string
-  token: string
-  name: string
-  role: string
-}
 
 export interface HttpRequestOptions {
   method?: string
