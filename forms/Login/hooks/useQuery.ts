@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 
+import { toast } from "@/components/ui/toast"
 import ROUTES from "@/constants/routes"
 import { PostLogin } from "@/services/login"
 import type { PostLoginRequest } from "@/services/login/types"
@@ -20,6 +21,13 @@ export function useLoginQuery() {
       }
 
       router.replace(ROUTES.home.href)
+    },
+    onError: (error) => {
+      toast.add({
+        title: "Login failed",
+        description: error.message,
+        type: "error",
+      })
     },
   })
 }
