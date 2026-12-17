@@ -40,6 +40,9 @@ import { cn } from "@/lib/utils"
 import { GetListUsers } from "@/services/list-users"
 import type { ListUsersUser } from "@/services/list-users/types"
 
+import { DeleteUserDialog } from "./delete-user-dialog"
+import type { DeleteUserTarget } from "./delete-user-dialog"
+
 const USERS_HREF = ROUTES.dashboard.users.href
 const MAX_VISIBLE_PAGES = 7
 const SKELETON_ROW_COUNT = 3
@@ -84,6 +87,10 @@ function UsersContent() {
   const [editOpen, setEditOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<EditUserTarget | null>(null)
   const [editFormSession, setEditFormSession] = useState(0)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<DeleteUserTarget | null>(
+    null
+  )
 
   const isUsersLoading = isPending || isPlaceholderData
   const users = data?.users ?? []
@@ -104,6 +111,11 @@ function UsersContent() {
     setSelectedUser({ id: user.id, name: user.name, email: user.email })
     setEditFormSession((session) => session + 1)
     setEditOpen(true)
+  }
+
+  function handleDeleteOpen(user: ListUsersUser) {
+    setDeleteTarget({ id: user.id, name: user.name })
+    setDeleteOpen(true)
   }
 
   return (
@@ -145,6 +157,11 @@ function UsersContent() {
           )}
         </DrawerContent>
       </Drawer>
+      <DeleteUserDialog
+        user={deleteTarget}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+      />
       <Table aria-busy={isUsersLoading}>
         <TableHeader>
           <TableRow>
@@ -217,6 +234,7 @@ function UsersContent() {
                         size="icon"
                         className="text-rose-500"
                         aria-label="Delete user"
+                        onClick={() => handleDeleteOpen(user)}
                       >
                         <Trash2 aria-hidden="true" />
                       </Button>
