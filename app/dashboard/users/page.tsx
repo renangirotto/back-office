@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/table"
 import ROUTES from "@/constants/routes"
 import { EditUserForm } from "@/forms/EditUser"
+import type { EditUserTarget } from "@/forms/EditUser"
 import { NewUserForm } from "@/forms/NewUser"
 import { cn } from "@/lib/utils"
 import { GetListUsers } from "@/services/list-users"
@@ -79,7 +80,7 @@ function UsersContent() {
   const [open, setOpen] = useState(false)
   const [formSession, setFormSession] = useState(0)
   const [editOpen, setEditOpen] = useState(false)
-  const [selectedUser, setSelectedUser] = useState<ListUsersUser | null>(null)
+  const [selectedUser, setSelectedUser] = useState<EditUserTarget | null>(null)
   const [editFormSession, setEditFormSession] = useState(0)
 
   const isUsersLoading = isPending || isPlaceholderData
@@ -98,7 +99,7 @@ function UsersContent() {
   }
 
   function handleEditOpen(user: ListUsersUser) {
-    setSelectedUser(user)
+    setSelectedUser({ id: user.id, name: user.name, email: user.email })
     setEditFormSession((session) => session + 1)
     setEditOpen(true)
   }
@@ -128,10 +129,14 @@ function UsersContent() {
           <DrawerHeader>
             <DrawerTitle>Edit User {selectedUser?.name ?? ""}</DrawerTitle>
           </DrawerHeader>
-          <EditUserForm
-            key={editFormSession}
-            onCancel={() => setEditOpen(false)}
-          />
+          {selectedUser && (
+            <EditUserForm
+              key={editFormSession}
+              user={selectedUser}
+              onCancel={() => setEditOpen(false)}
+              onUpdated={() => setEditOpen(false)}
+            />
+          )}
         </DrawerContent>
       </Drawer>
       <Table aria-busy={isUsersLoading}>
