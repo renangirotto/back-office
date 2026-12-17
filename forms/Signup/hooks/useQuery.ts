@@ -18,7 +18,10 @@ export function useSignupQuery() {
   return useMutation({
     mutationFn: ({ name, email, password }: SignupVariables) => {
       const { first_name, last_name } = splitFullName(name)
-      return PostNewUser({ first_name, last_name, email, password })
+      return PostNewUser(
+        { first_name, last_name, email, password },
+        { writeAccessCookie: true }
+      )
     },
     onSuccess: () => {
       router.replace(ROUTES.home.href)

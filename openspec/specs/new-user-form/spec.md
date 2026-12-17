@@ -67,15 +67,6 @@ Activating the Add button SHALL submit the NewUser form, which SHALL validate ev
 - **WHEN** a visitor fills every field with valid values and activates the Add button
 - **THEN** validation passes and the form's submit action runs
 
-### Requirement: Add submission has no persistence
-
-A valid Add submission SHALL use the placeholder submit action: no user SHALL be persisted, the Users table SHALL remain unchanged, and the Drawer SHALL remain open.
-
-#### Scenario: Valid Add leaves the Users page unchanged
-
-- **WHEN** a visitor completes a valid Add submission
-- **THEN** the Users table is unchanged, no user is persisted, and the Drawer stays open
-
 ### Requirement: Add new user Drawer
 
 Activating the `New user` button on `/dashboard/users` SHALL open a shadcn Drawer titled `Add new user`, positioned on the right side of the screen and opening from right to left into the screen, that contains the NewUser form.

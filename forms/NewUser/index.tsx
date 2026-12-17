@@ -12,8 +12,14 @@ import {
 import { Input } from "@/components/ui/input"
 import { useForm } from "@/forms/NewUser/hooks/useForm"
 
-export function NewUserForm({ onCancel }: { onCancel: () => void }) {
-  const form = useForm()
+export function NewUserForm({
+  onCancel,
+  onCreated,
+}: {
+  onCancel: () => void
+  onCreated: () => void
+}) {
+  const { form, isPending } = useForm(onCreated)
 
   return (
     <form
@@ -130,7 +136,12 @@ export function NewUserForm({ onCancel }: { onCancel: () => void }) {
           >
             Cancel
           </Button>
-          <Button type="submit" className="flex-1">
+          <Button
+            type="submit"
+            className="flex-1"
+            disabled={isPending}
+            aria-busy={isPending}
+          >
             Add
           </Button>
         </Field>

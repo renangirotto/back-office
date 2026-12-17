@@ -5,6 +5,10 @@ export interface PostNewUserRequest {
   password: string
 }
 
+export interface PostNewUserOptions {
+  writeAccessCookie: boolean
+}
+
 export interface NewUserSupport {
   url: string
   text: string
