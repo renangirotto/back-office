@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { House, Users } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { useAuth } from "@/providers/auth-provider"
 import {
   Sidebar,
   SidebarContent,
@@ -35,6 +36,7 @@ function isCurrentRoute(pathname: string, href: string) {
 
 export function DashboardSidebar() {
   const pathname = usePathname()
+  const { signOut } = useAuth()
 
   return (
     <Sidebar>
@@ -64,7 +66,12 @@ export function DashboardSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <Button type="button" variant="outline" className="w-full">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={signOut}
+        >
           Sign out
         </Button>
       </SidebarFooter>
