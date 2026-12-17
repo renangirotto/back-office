@@ -4,6 +4,7 @@ import { buildAccessCookie } from "./formatters"
 import { ServiceError } from "./types"
 import type {
   NewUserResult,
+  PostNewUserOptions,
   PostNewUserRequest,
   PostNewUserResponse,
 } from "./types"
@@ -27,8 +28,17 @@ function toServiceError(error: unknown): ServiceError {
 }
 
 export async function PostNewUser(
-  body: PostNewUserRequest
+  body: PostNewUserRequest,
+  options: PostNewUserOptions
 ): Promise<NewUserResult> {
+  const writeAccessCookie = options?.writeAccessCookie
+  if (typeof writeAccessCookie !== "boolean") {
+    throw new ServiceError(
+      "INVALID_ACCESS_COOKIE_OPTION",
+      "Specify whether registration should write the access cookie."
+    )
+  }
+
   const firstName = body?.first_name
   const lastName = body?.last_name
   const email = body?.email
@@ -50,16 +60,23 @@ export async function PostNewUser(
     throw new ServiceError("REQUIRED_PASSWORD", "Password is required.")
   }
 
-  let response: PostNewUserResponse
+  let response: PostNewUserResponse | undefined
 
   try {
-    response = await httpRequest<PostNewUserResponse>("/api/register", {
-      method: "POST",
-      body: { first_name: firstName, last_name: lastName, email, password },
-      requiresAccess: false,
-    })
+    response = await httpRequest<PostNewUserResponse | undefined>(
+      "/api/register",
+      {
+        method: "POST",
+        body: { first_name: firstName, last_name: lastName, email, password },
+        requiresAccess: false,
+      }
+    )
   } catch (error) {
     throw toServiceError(error)
+  }
+
+  if (!writeAccessCookie) {
+    return { name: `${firstName} ${lastName}`, role: "member" }
   }
 
   if (!response?.token) {
