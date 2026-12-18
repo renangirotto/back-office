@@ -67,10 +67,11 @@ Frameworks:
 
 - [OpenSpec](https://openspec.dev/)
 
-Developed Skills:
+Developed Skills for this project:
 
 - [tanstack-form](https://github.com/renangirotto/back-office/tree/main/.agents/skills/tanstack-form), a blueprint guide to use `tanstack-form` with Shadcn UI
 - [service-add](https://github.com/renangirotto/back-office/blob/main/.agents/skills/service-add/SKILL.md), a blueprint guide to create services by the same base pattern
+- [playwright-e2e](https://github.com/renangirotto/back-office/tree/main/.agents/skills/playwright-e2e), a support skill to build e2e tests
 
 ## Application tasks
 
