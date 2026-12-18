@@ -22,6 +22,22 @@ To test building
 npm run build
 ```
 
+## Testing login/register
+
+To test the login form use the following credentials from reqres:
+
+```ts
+email: "eve.holt@reqres.in"
+password: "cityslicka"
+```
+
+To test the register you need to use the following email:
+
+
+```ts
+email: "eve.holt@reqres.in"
+```
+
 ## Stack
 
 Required:
